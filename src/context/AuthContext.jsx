@@ -1,38 +1,78 @@
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+} from "react";
 import { supabase } from "@/lib/supabaseClient";
 
 const AuthContext = createContext(null);
 
+const initialState = {
+  session: null,
+  loading: true,
+  devResolvedProfile: null,
+};
+
+function authReducer(state, action) {
+  switch (action.type) {
+    case "RESOLVED":
+      return {
+        ...state,
+        session: null,
+        devResolvedProfile: action.profile,
+        loading: false,
+      };
+    case "INIT_SESSION":
+      return {
+        ...state,
+        session: action.session,
+        devResolvedProfile: null,
+        loading: false,
+      };
+    case "AUTH_STATE_CHANGE":
+      return {
+        ...state,
+        session: action.session,
+        devResolvedProfile: action.session ? null : state.devResolvedProfile,
+      };
+    default:
+      return state;
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [devResolvedProfile, setDevResolvedProfile] = useState(null);
+  const [{ session, loading, devResolvedProfile }, dispatch] = useReducer(
+    authReducer,
+    initialState
+  );
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session: next } }) => {
-      setSession(next ?? null);
-      if (!next && import.meta.env.DEV) {
+      if (!next) {
         // TODO: REMOVE BEFORE PRODUCTION - dev auth bypass
-        setDevResolvedProfile({
-          id: "27a812d1-971f-4184-80c9-32bd99a92ad5",
-          role: "supervisor",
-          org_id: "a0000000-0000-0000-0000-000000000001",
-          full_name: "Suhana J",
-          email: "suhana.j@focusedusolutions.com",
-        });
-      } else {
-        setDevResolvedProfile(null);
+        if (import.meta.env.DEV) {
+          dispatch({
+            type: "RESOLVED",
+            profile: {
+              id: "27a812d1-971f-4184-80c9-32bd99a92ad5",
+              role: "supervisor",
+              org_id: "a0000000-0000-0000-0000-000000000001",
+              full_name: "Suhana J",
+              email: "suhana.j@focusedusolutions.com",
+            },
+          });
+          return;
+        }
       }
-      setLoading(false);
+      dispatch({ type: "INIT_SESSION", session: next ?? null });
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next ?? null);
-      if (next) {
-        setDevResolvedProfile(null);
-      }
+      dispatch({ type: "AUTH_STATE_CHANGE", session: next ?? null });
     });
 
     return () => subscription.unsubscribe();
