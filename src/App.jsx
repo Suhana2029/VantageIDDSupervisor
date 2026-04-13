@@ -1,69 +1,33 @@
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from "react-router-dom";
-import SupervisorLayout from "./pages/admin/supervisor/SupervisorLayout";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import SupervisorDashboard from "./pages/admin/supervisor/SupervisorDashboard";
+import SupervisorLayout from "./pages/admin/supervisor/SupervisorLayout";
+import Dashboard from "./pages/admin/supervisor/Dashboard";
 import DSPRoster from "./pages/admin/supervisor/DSPRoster";
 import DSPDetail from "./pages/admin/supervisor/DSPDetail";
 
-function RoutedPage({ activeNav, children }) {
-  const navigate = useNavigate();
-
-  function handleNavChange(id) {
-    if (id === "dsp-roster") {
-      navigate("/dsp-roster");
-      return;
-    }
-    if (id === "dashboard") {
-      navigate("/");
-      return;
-    }
-    console.log(id);
-  }
-
-  return (
-    <SupervisorLayout
-      pageTitle="Dashboard"
-      userName="Suhana"
-      activeNav={activeNav}
-      onNavChange={handleNavChange}
-      onLogout={() => console.log("logout")}
-    >
-      {children}
-    </SupervisorLayout>
-  );
-}
-
-function App() {
+export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<SupervisorLayout />}>
+          <Route index element={<SupervisorDashboard />} />
+        </Route>
+        {/* TEMPORARY: remove when login page is built */}
         <Route
-          path="/"
+          path="/test-supervisor"
           element={
-            <RoutedPage activeNav="dashboard">
-              <SupervisorDashboard />
-            </RoutedPage>
+            <ProtectedRoute requiredRole="supervisor">
+              <SupervisorLayout />
+            </ProtectedRoute>
           }
-        />
-        <Route
-          path="/dsp-roster"
-          element={
-            <RoutedPage activeNav="dsp-roster">
-              <DSPRoster />
-            </RoutedPage>
-          }
-        />
-        <Route
-          path="/dsp/:id"
-          element={
-            <RoutedPage activeNav="dsp-roster">
-              <DSPDetail />
-            </RoutedPage>
-          }
-        />
+        >
+          <Route index element={<Dashboard />} />
+        </Route>
+        <Route path="/dsp-roster" element={<DSPRoster />} />
+        <Route path="/dsp/:id" element={<DSPDetail />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
-
-export default App;
