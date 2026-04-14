@@ -135,3 +135,25 @@ code {
 ::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
 }
+
+.vantageidd-title {
+  font-size: 1.875rem !important;
+  font-weight: 700 !important;
+  color: #1F2937 !important;
+  letter-spacing: -0.025em !important;
+  margin: 0 0 4px 0 !important;
+}
+
+.vantageidd-subtitle {
+  color: #6B7280 !important;
+  font-size: 0.875rem !important;
+  margin: 0 !important;
+}
+
+.vantageidd-section-title {
+  font-size: 1rem !important;
+  font-weight: 500 !important;
+  color: #1F2937 !important;
+  letter-spacing: 0 !important;
+  margin: 0 !important;
+}
