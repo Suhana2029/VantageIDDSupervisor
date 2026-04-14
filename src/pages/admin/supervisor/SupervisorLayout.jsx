@@ -26,7 +26,7 @@ export default function SupervisorLayout({
   const [unreadCount, setUnreadCount] = useState(0)
   const [showLogoutModal, setShowLogoutModal] = useState(false)
   const [profilePhoto, setProfilePhoto] = useState(
-    localStorage.getItem('cornerstone_avatar') ?? null
+    localStorage.getItem('vantage_idd_avatar') ?? null
   )
 
   useEffect(() => {
@@ -40,10 +40,10 @@ export default function SupervisorLayout({
   }, [org_id])
   useEffect(() => {
     const handler = () => {
-      setProfilePhoto(localStorage.getItem('cornerstone_avatar') ?? null)
+      setProfilePhoto(localStorage.getItem('vantage_idd_avatar') ?? null)
     }
-    window.addEventListener('cornerstone_avatar_updated', handler)
-    return () => window.removeEventListener('cornerstone_avatar_updated', handler)
+    window.addEventListener('vantage_idd_avatar_updated', handler)
+    return () => window.removeEventListener('vantage_idd_avatar_updated', handler)
   }, [])
   const isDspRosterRoute =
     location.pathname === "/admin/supervisor/dsp-roster" ||
@@ -455,7 +455,7 @@ export default function SupervisorLayout({
               🚪
             </div>
             <h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
-              Log out of Cornerstone?
+              Log out of Vantage IDD?
             </h3>
             <p style={{ fontSize: '0.875rem', color: '#6B7280', margin: '0 0 24px' }}>
               You will need to sign in again to access your dashboard.

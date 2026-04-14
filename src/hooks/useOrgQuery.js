@@ -1,56 +1,35 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import { useEffect, useState, useCallback } from "react"
+import { supabase } from "@/lib/supabaseClient"
+import { useAuth } from "@/context/AuthContext"
 
-function resolveOrgId() {
-  if (typeof window === "undefined") return null;
-  return (
-    window.localStorage.getItem("org_id") ||
-    window.localStorage.getItem("orgId") ||
-    window.localStorage.getItem("currentOrgId") ||
-    null
-  );
-}
+export function useOrgQuery(queryFn, deps = []) {
+  const { org_id } = useAuth()
+  const [data, setData]       = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError]     = useState(null)
 
-export function useOrgQuery(queryBuilder) {
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadData() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const orgId = resolveOrgId();
-        const from = (tableName) => supabase.from(tableName);
-        const query = queryBuilder(from, orgId);
-        const { data: result, error: queryError } = await query;
-        if (queryError) throw queryError;
-
-        if (cancelled) return;
-        setData(result ?? []);
-      } catch (e) {
-        if (cancelled) return;
-        setError(e instanceof Error ? e : new Error(String(e)));
-        setData(null);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+  const run = useCallback(async () => {
+    if (!org_id) return
+    setLoading(true)
+    setError(null)
+    try {
+      const query = queryFn(
+        (tableName) => supabase.from(tableName),
+        org_id
+      )
+      const { data: result, error: qErr } = await query
+      if (qErr) throw qErr
+      setData(result ?? [])
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error(String(err)))
+      setData(null)
+    } finally {
+      setLoading(false)
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [org_id, ...deps])
 
-    void loadData();
+  useEffect(() => { run() }, [run])
 
-    return () => {
-      cancelled = true;
-    };
-  }, [queryBuilder]);
-
-  return {
-    data,
-    loading,
-    error,
-  };
+  return { data, loading, error, refetch: run }
 }

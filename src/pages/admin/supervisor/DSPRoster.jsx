@@ -285,7 +285,7 @@ export default function DSPRoster() {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(coachRows), 'Coach Interventions')
 
     // Download
-    XLSX.writeFile(wb, `Cornerstone_All_DSPs_${new Date().toLocaleDateString()}.xlsx`)
+    XLSX.writeFile(wb, `VantageIDD_All_DSPs_${new Date().toLocaleDateString()}.xlsx`)
   }
 
   return (
